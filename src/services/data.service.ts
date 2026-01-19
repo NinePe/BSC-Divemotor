@@ -44,7 +44,7 @@ export class DataService {
   factTarget = signal<FactBase[]>([]);
   influenceMatrix = signal<Influence[]>([]);
   scenarioInputs = signal<ScenarioInput[]>([]);
-  
+
   // Date range
   dates = signal<string[]>([]);
 
@@ -53,8 +53,8 @@ export class DataService {
     if (!this.loadFromStorage(this.STORAGE_KEY)) {
       // 2. Try to load User Defaults
       if (!this.loadFromStorage(this.DEFAULTS_KEY)) {
-         // 3. If no data, generate Factory Defaults
-         this.generateInitialData();
+        // 3. If no data, generate Factory Defaults
+        this.generateInitialData();
       }
     }
 
@@ -74,12 +74,12 @@ export class DataService {
   resetToDefaults() {
     // Try loading user defaults
     const hasDefaults = this.loadFromStorage(this.DEFAULTS_KEY);
-    
+
     if (!hasDefaults) {
       // If no user defaults, generate factory data
       this.generateInitialData();
     }
-    
+
     // Note: The effect will automatically sync this new state to STORAGE_KEY
     // We reload to ensure clean UI state in case of deep component issues, 
     // but strictly speaking, signals handle it. 
@@ -103,9 +103,9 @@ export class DataService {
 
     try {
       const data = JSON.parse(json);
-      
+
       if (Array.isArray(data.kpis)) this.kpis.set(data.kpis);
-      
+
       if (Array.isArray(data.factBase)) {
         // Convert nulls back to NaN for N/D logic
         const facts = data.factBase.map((f: any) => ({
@@ -114,7 +114,7 @@ export class DataService {
         }));
         this.factBase.set(facts);
       }
-      
+
       if (Array.isArray(data.factTarget)) this.factTarget.set(data.factTarget);
       if (Array.isArray(data.influenceMatrix)) this.influenceMatrix.set(data.influenceMatrix);
       if (Array.isArray(data.scenarioInputs)) this.scenarioInputs.set(data.scenarioInputs);
@@ -155,63 +155,157 @@ export class DataService {
 
     // 2. KPIs (Updated BaseValues to be mostly Green/Amber)
     const kpiData: KPI[] = [
-      // Aprendizaje y Crecimiento
       { KPI_Key: 'K001', KPI_Name: '% personal capacitado', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Mejorar competencias', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.85, BaseValue: 0.86 },
-      { KPI_Key: 'K002', KPI_Name: '% Evaluación Clima', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Mejorar clima', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.80, BaseValue: 0.82 },
-      { KPI_Key: 'K003', KPI_Name: '% equipo TI especializado', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Especialización', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.50, BaseValue: 0.52 },
-      { KPI_Key: 'K004', KPI_Name: '% procesos documentados', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Gestión del Conocimiento', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.90, BaseValue: 0.88 }, // Slightly below (Amber)
-      { KPI_Key: 'K005', KPI_Name: 'One to One (Feedback)', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Feedback continuo', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 0.95 },
-      { KPI_Key: 'K006', KPI_Name: '% Planes Logrados', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Eficacia', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.90, BaseValue: 0.92 },
-      { KPI_Key: 'K007', KPI_Name: 'Tasa de reutilización del conocimiento', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Eficiencia', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.40, BaseValue: 0.38 }, // Amber
-      { KPI_Key: 'K008', KPI_Name: 'Usuarios entrenados', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Seguridad', UnitType: 'N°', HigherIsBetter: true, DefaultTarget: 200, BaseValue: 210 },
-      
-      // Clientes
-      { KPI_Key: 'K010', KPI_Name: '%Adopción', Perspective: 'Clientes', Objective: 'Uso de herramientas', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.70, BaseValue: 0.72 },
-      { KPI_Key: 'K011', KPI_Name: '%Usuarios Capacitados', Perspective: 'Clientes', Objective: 'Capacitación usuario', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.80, BaseValue: 0.81 },
-      { KPI_Key: 'K012', KPI_Name: '%Tickets de Desconocimiento de Negocio', Perspective: 'Clientes', Objective: 'Reducir brecha', UnitType: '%', HigherIsBetter: false, DefaultTarget: 0.05, BaseValue: 0.04 },
-      { KPI_Key: 'K013', KPI_Name: 'Comunicados enviados', Perspective: 'Clientes', Objective: 'Comunicación', UnitType: 'N°', HigherIsBetter: true, DefaultTarget: 10, BaseValue: 12 },
+      { KPI_Key: 'K002', KPI_Name: '% Evaluación Clima', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Mejorar clima', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.8, BaseValue: 0.82 },
+      { KPI_Key: 'K003', KPI_Name: '% equipo TI especializado', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Especialización', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.5, BaseValue: 0.52 },
+      { KPI_Key: 'K004', KPI_Name: '% procesos documentados', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Gestión del Conocimiento', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.9, BaseValue: 0.88 },
+      { KPI_Key: 'K005', KPI_Name: 'One to One (Feedback)', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Feedback continuo', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 0.95 },
+      { KPI_Key: 'K006', KPI_Name: '% Planes Logrados', Perspective: 'Aprendizaje y Crecimiento', Objective: 'Eficacia', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.9, BaseValue: 0.92 },
+      { KPI_Key: 'K007', KPI_Name: 'NPS', Perspective: 'Clientes', Objective: 'Satisfacción Usuario', UnitType: 'N°', HigherIsBetter: true, DefaultTarget: 70, BaseValue: 70 },
+      { KPI_Key: 'K008', KPI_Name: '% SLA cumplidos', Perspective: 'Clientes', Objective: 'Satisfacción Usuario', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.7, BaseValue: 0.81 },
+      { KPI_Key: 'K009', KPI_Name: '% proyectos alineados', Perspective: 'Clientes', Objective: 'Satisfacción Usuario', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.05, BaseValue: 0.04 },
 
-      // Financiera
-      { KPI_Key: 'K020', KPI_Name: 'ROI TI (A nivel de proyecto)', Perspective: 'Financiera', Objective: 'Rentabilidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.20, BaseValue: 1.25 },
-      { KPI_Key: 'K021', KPI_Name: 'Variación presupuestal (%)', Perspective: 'Financiera', Objective: 'Control de costos', UnitType: '%', HigherIsBetter: false, DefaultTarget: 0.05, BaseValue: 0.04 },
-      { KPI_Key: 'K022', KPI_Name: 'ROI de Demandas', Perspective: 'Financiera', Objective: 'Valor', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.15, BaseValue: 1.16 },
-      { KPI_Key: 'K023', KPI_Name: 'Costo por Usuario', Perspective: 'Financiera', Objective: 'Eficiencia de costos', UnitType: 'USD', HigherIsBetter: false, DefaultTarget: 50, BaseValue: 48 },
-      { KPI_Key: 'K024', KPI_Name: 'Facturas vencidad', Perspective: 'Financiera', Objective: 'Salud financiera', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
-      { KPI_Key: 'K025', KPI_Name: 'Activos no Licenciados', Perspective: 'Financiera', Objective: 'Compliance', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 1 }, // Red/Amber
+      { KPI_Key: 'K010', KPI_Name: 'ROI TI (A nivel de proyecto)', Perspective: 'Financiera', Objective: 'Rentabilidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.2, BaseValue: 1.25 },
+      { KPI_Key: 'K011', KPI_Name: 'Variación presupuestal (%)', Perspective: 'Financiera', Objective: 'Control de costos', UnitType: '%', HigherIsBetter: false, DefaultTarget: 0.05, BaseValue: 0.04 },
+      { KPI_Key: 'K012', KPI_Name: 'ROI Demandas', Perspective: 'Financiera', Objective: 'Rentabilidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.2, BaseValue: 1.25 },
 
-      // Procesos
-      { KPI_Key: 'K030', KPI_Name: 'MTTR (Mean Time to Restore Service)', Perspective: 'Procesos', Objective: 'Agilidad', UnitType: 'Horas', HigherIsBetter: false, DefaultTarget: 4, BaseValue: 3.8 },
-      { KPI_Key: 'K031', KPI_Name: '% reducción de incidentes recurrentes', Perspective: 'Procesos', Objective: 'Calidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.20, BaseValue: 0.22 },
-      { KPI_Key: 'K032', KPI_Name: '% de cambios exitosos', Perspective: 'Procesos', Objective: 'Estabilidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.98, BaseValue: 0.985 },
-      { KPI_Key: 'K033', KPI_Name: 'Nivel de Cumplimiento / tiempo estandar', Perspective: 'Procesos', Objective: 'Eficiencia', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.90, BaseValue: 0.92 },
-      { KPI_Key: 'K034', KPI_Name: '% cumplimiento de SLA', Perspective: 'Procesos', Objective: 'Servicio', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.95, BaseValue: 0.96 },
-      { KPI_Key: 'K035', KPI_Name: 'Disponibilidad del servicio (%)', Perspective: 'Procesos', Objective: 'Continuidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.999, BaseValue: 0.9995 },
-      { KPI_Key: 'K036', KPI_Name: '% servicios sin saturación', Perspective: 'Procesos', Objective: 'Capacidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.95, BaseValue: 0.96 },
-      { KPI_Key: 'K037', KPI_Name: '% pruebas de continuidad exitosas (ITSCM)', Perspective: 'Procesos', Objective: 'Resiliencia', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 1.0 },
-      { KPI_Key: 'K038', KPI_Name: 'Nº incidentes de seguridad de alto impacto', Perspective: 'Procesos', Objective: 'Seguridad', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
-      { KPI_Key: 'K039', KPI_Name: 'N° de dispositivos parchados', Perspective: 'Procesos', Objective: 'Seguridad', UnitType: 'N°', HigherIsBetter: true, DefaultTarget: 1000, BaseValue: 1020 },
-      { KPI_Key: 'K040', KPI_Name: 'Antigüedad de los equipos', Perspective: 'Procesos', Objective: 'Renovación', UnitType: 'Años', HigherIsBetter: false, DefaultTarget: 3, BaseValue: 2.8 },
-      { KPI_Key: 'K041', KPI_Name: 'Contratos Vencidos', Perspective: 'Procesos', Objective: 'Gestión', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
-      { KPI_Key: 'K042', KPI_Name: '% proveedores con SLA cumplido', Perspective: 'Procesos', Objective: 'Proveedores', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.95, BaseValue: 0.94 }, // Amber
-      { KPI_Key: 'K043', KPI_Name: 'SPI', Perspective: 'Procesos', Objective: 'Proyectos', UnitType: 'Ratio', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 1.05 },
-      { KPI_Key: 'K044', KPI_Name: 'CPI', Perspective: 'Procesos', Objective: 'Proyectos', UnitType: 'Ratio', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 0.98 }, // Amber
-      { KPI_Key: 'K045', KPI_Name: '% De riesgos mitigados', Perspective: 'Procesos', Objective: 'Riesgo', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.90, BaseValue: 0.92 },
-      { KPI_Key: 'K046', KPI_Name: 'Indice de desempeño de proveedor', Perspective: 'Procesos', Objective: 'Proveedores', UnitType: 'Ratio', HigherIsBetter: true, DefaultTarget: 0.90, BaseValue: 0.92 },
-      { KPI_Key: 'K047', KPI_Name: 'Cumplimiento de las pruebas', Perspective: 'Procesos', Objective: 'Calidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.95, BaseValue: 0.96 },
-      { KPI_Key: 'K048', KPI_Name: 'Cantidad de Errores encontrados', Perspective: 'Procesos', Objective: 'Calidad', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 10, BaseValue: 8 },
-      { KPI_Key: 'K049', KPI_Name: '% de Cumplimiento de Auditoria', Perspective: 'Procesos', Objective: 'Compliance', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 1.0 },
-      { KPI_Key: 'K050', KPI_Name: '% Auditorias Cerradas', Perspective: 'Procesos', Objective: 'Compliance', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 0.95 },
-      { KPI_Key: 'K051', KPI_Name: 'Usuarios con MFA', Perspective: 'Procesos', Objective: 'Seguridad', UnitType: 'N°', HigherIsBetter: true, DefaultTarget: 500, BaseValue: 550 },
-      { KPI_Key: 'K052', KPI_Name: 'Usuarios con privilegios incorrectos', Perspective: 'Procesos', Objective: 'Seguridad', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 2 }, // Red
-      { KPI_Key: 'K053', KPI_Name: 'Equipos sin Protección', Perspective: 'Procesos', Objective: 'Seguridad', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 1 }, // Red
-      { KPI_Key: 'K054', KPI_Name: '% Nivel de cumplimiento de vulnerabilidades', Perspective: 'Procesos', Objective: 'Seguridad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 0.98 },
-      { KPI_Key: 'K055', KPI_Name: '% Cumplimiento de Backup', Perspective: 'Procesos', Objective: 'Operaciones', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1.0, BaseValue: 1.0 },
+      { KPI_Key: 'K013', KPI_Name: 'MTTR (Mean Time to Restore Service)', Perspective: 'Procesos', Objective: 'G. Incidentes', UnitType: 'Horas', HigherIsBetter: false, DefaultTarget: 4, BaseValue: 3.8 },
+      { KPI_Key: 'K014', KPI_Name: '% Incidentes recurrentes', Perspective: 'Procesos', Objective: 'G. Problemas', UnitType: '%', HigherIsBetter: false, DefaultTarget: 0.2, BaseValue: 0.22 },
+      { KPI_Key: 'K015', KPI_Name: '% De cambios exitosos', Perspective: 'Procesos', Objective: 'G. Cambios', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.98, BaseValue: 0.985 },
+      { KPI_Key: 'K016', KPI_Name: 'Nivel de Cumplimiento / tiempo estandar', Perspective: 'Procesos', Objective: 'G. Demandas', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.9, BaseValue: 0.92 },
+      { KPI_Key: 'K017', KPI_Name: 'Disponibilidad del servicio (%)', Perspective: 'Procesos', Objective: 'G. Disponibilidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.999, BaseValue: 0.9995 },
+      { KPI_Key: 'K018', KPI_Name: '% servicios sin saturación', Perspective: 'Procesos', Objective: 'G. Capacidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.95, BaseValue: 0.96 },
+      { KPI_Key: 'K019', KPI_Name: '% pruebas de continuidad exitosas (ITSCM)', Perspective: 'Procesos', Objective: 'G. Continuidad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 1 },
+      { KPI_Key: 'K020', KPI_Name: 'Nº incidentes de seguridad de alto impacto', Perspective: 'Procesos', Objective: 'G. Seguridad', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
+      { KPI_Key: 'K021', KPI_Name: 'N° de dispositivos parchados', Perspective: 'Procesos', Objective: 'G. Seguridad', UnitType: 'N°', HigherIsBetter: true, DefaultTarget: 1000, BaseValue: 1020 },
+      { KPI_Key: 'K022', KPI_Name: 'Costo por Usuario', Perspective: 'Procesos', Objective: 'G. Activo', UnitType: 'USD', HigherIsBetter: false, DefaultTarget: 50, BaseValue: 50 },
+      { KPI_Key: 'K023', KPI_Name: 'Antigüedad de los equipos', Perspective: 'Procesos', Objective: 'G. Activo', UnitType: 'Años', HigherIsBetter: false, DefaultTarget: 3, BaseValue: 2.8 },
+      { KPI_Key: 'K024', KPI_Name: 'Contratos Vencidos', Perspective: 'Procesos', Objective: 'G. Financiera de TI', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
+      { KPI_Key: 'K025', KPI_Name: 'Facturas Vencidas', Perspective: 'Procesos', Objective: 'G. Financiera de TI', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
+      { KPI_Key: 'K026', KPI_Name: '% proveedores con SLA cumplido', Perspective: 'Procesos', Objective: 'G. Proveedores', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.95, BaseValue: 0.94 },
+      { KPI_Key: 'K027', KPI_Name: 'SPI', Perspective: 'Procesos', Objective: 'G. Proyectos', UnitType: 'Ratio', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 1.05 },
+      { KPI_Key: 'K028', KPI_Name: 'CPI', Perspective: 'Procesos', Objective: 'G. Proyectos', UnitType: 'Ratio', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 0.98 },
+      { KPI_Key: 'K029', KPI_Name: '% De riesgos mitigados', Perspective: 'Procesos', Objective: 'G. Riesgo', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.9, BaseValue: 0.92 },
+      { KPI_Key: 'K030', KPI_Name: 'Indice de desempeño de proveedor', Perspective: 'Procesos', Objective: 'G. Proveedores', UnitType: 'Ratio', HigherIsBetter: true, DefaultTarget: 0.9, BaseValue: 0.92 },
+      { KPI_Key: 'K031', KPI_Name: 'Cumplimiento de las pruebas', Perspective: 'Procesos', Objective: 'G. Desarrollo y Software', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.95, BaseValue: 0.96 },
+      { KPI_Key: 'K032', KPI_Name: 'Cantidad de Errores encontrados', Perspective: 'Procesos', Objective: 'G. Desarrollo y Software', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 10, BaseValue: 8 },
+      { KPI_Key: 'K033', KPI_Name: 'Comunicados Enviados', Perspective: 'Procesos', Objective: 'G. Comunicación', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
+      { KPI_Key: 'K034', KPI_Name: 'Activos no Licenciados', Perspective: 'Procesos', Objective: 'G. Activo', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
+      { KPI_Key: 'K035', KPI_Name: '% de Cumplimiento de Auditoria', Perspective: 'Procesos', Objective: 'G. Cumplimiento', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 1 },
+      { KPI_Key: 'K036', KPI_Name: '% Auditorias Cerradas', Perspective: 'Procesos', Objective: 'G. Cumplimiento', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 0.95 },
+      { KPI_Key: 'K037', KPI_Name: 'Usuarios entrenados', Perspective: 'Procesos', Objective: 'G. Seguridad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 0.95 },
+      { KPI_Key: 'K038', KPI_Name: 'Usuarios con MFA', Perspective: 'Procesos', Objective: 'G. Seguridad', UnitType: 'N°', HigherIsBetter: true, DefaultTarget: 500, BaseValue: 550 },
+      { KPI_Key: 'K039', KPI_Name: 'Usuarios con privilegios incorrectos', Perspective: 'Procesos', Objective: 'G. Seguridad', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 2 },
+      { KPI_Key: 'K040', KPI_Name: 'Equipos sin Protección', Perspective: 'Procesos', Objective: 'G. Seguridad', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 1 },
+      { KPI_Key: 'K041', KPI_Name: '% Nivel de cumplimiento de vulnerabilidades', Perspective: 'Procesos', Objective: 'G. Seguridad', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 0.98 },
+      { KPI_Key: 'K042', KPI_Name: '% Cumplimiento de Backup', Perspective: 'Procesos', Objective: 'G. Restore', UnitType: '%', HigherIsBetter: true, DefaultTarget: 1, BaseValue: 1 },
+      { KPI_Key: 'K043', KPI_Name: '%Adopción', Perspective: 'Procesos', Objective: 'G. Cambios', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.7, BaseValue: 0.72 },
+      { KPI_Key: 'K044', KPI_Name: '%Usuarios Capacitados', Perspective: 'Procesos', Objective: 'G. Conocimiento', UnitType: '%', HigherIsBetter: true, DefaultTarget: 0.8, BaseValue: 0.81 },
+      { KPI_Key: 'K045', KPI_Name: '%Tickets de Desconocimiento de Negocio', Perspective: 'Procesos', Objective: 'G. Incidentes', UnitType: '%', HigherIsBetter: false, DefaultTarget: 0.05, BaseValue: 0.04 },
+      { KPI_Key: 'K046', KPI_Name: 'Cuentas con Usuarios Cesados', Perspective: 'Procesos', Objective: 'G. Activo', UnitType: 'N°', HigherIsBetter: false, DefaultTarget: 0, BaseValue: 0 },
     ];
     this.kpis.set(kpiData);
 
     // 3. Fact Base & Target
-    const factsBase: FactBase[] = [];
-    const factsTarget: FactBase[] = [];
+    const factsBase: FactBase[] = [
+      { YearMonth: '2025-12', KPI_Key: 'K001', Value: 0.81 },
+      { YearMonth: '2025-12', KPI_Key: 'K002', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K003', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K004', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K005', Value: 0.65 },
+      { YearMonth: '2025-12', KPI_Key: 'K006', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K007', Value: 63.2 },
+      { YearMonth: '2025-12', KPI_Key: 'K008', Value: 0.71 },
+      { YearMonth: '2025-12', KPI_Key: 'K009', Value: 0.7021 },
+      { YearMonth: '2025-12', KPI_Key: 'K010', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K011', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K012', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K013', Value: 0.8 },
+      { YearMonth: '2025-12', KPI_Key: 'K014', Value: 0.43 },
+      { YearMonth: '2025-12', KPI_Key: 'K015', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K016', Value: 0.16 },
+      { YearMonth: '2025-12', KPI_Key: 'K017', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K018', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K019', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K020', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K021', Value: 1270 },
+      { YearMonth: '2025-12', KPI_Key: 'K022', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K023', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K024', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K025', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K026', Value: 0.6 },
+      { YearMonth: '2025-12', KPI_Key: 'K027', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K028', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K029', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K030', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K031', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K032', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K033', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K034', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K035', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K036', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K037', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K038', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K039', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K040', Value: 34 },
+      { YearMonth: '2025-12', KPI_Key: 'K041', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K042', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K043', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K044', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K045', Value: 0.18 },
+      { YearMonth: '2025-12', KPI_Key: 'K046', Value: NaN },
+    ];
+
+    this.factBase.set(factsBase);
+    const factsTarget: FactBase[] = [
+      { YearMonth: '2025-12', KPI_Key: 'K001', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K002', Value: 0.8 },
+      { YearMonth: '2025-12', KPI_Key: 'K003', Value: 0.5 },
+      { YearMonth: '2025-12', KPI_Key: 'K004', Value: 0.9 },
+      { YearMonth: '2025-12', KPI_Key: 'K005', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K006', Value: 0.9 },
+      { YearMonth: '2025-12', KPI_Key: 'K007', Value: 70 },
+      { YearMonth: '2025-12', KPI_Key: 'K008', Value: 0.75 },
+      { YearMonth: '2025-12', KPI_Key: 'K009', Value: NaN },
+      { YearMonth: '2025-12', KPI_Key: 'K010', Value: 0.8 },
+      { YearMonth: '2025-12', KPI_Key: 'K011', Value: 0.05 },
+      { YearMonth: '2025-12', KPI_Key: 'K012', Value: 10 },
+      { YearMonth: '2025-12', KPI_Key: 'K013', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K014', Value: 0.05 },
+      { YearMonth: '2025-12', KPI_Key: 'K015', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K016', Value: 0.5 },
+      { YearMonth: '2025-12', KPI_Key: 'K017', Value: 0.75 },
+      { YearMonth: '2025-12', KPI_Key: 'K018', Value: 0 },
+      { YearMonth: '2025-12', KPI_Key: 'K019', Value: 4 },
+      { YearMonth: '2025-12', KPI_Key: 'K020', Value: 0.2 },
+      { YearMonth: '2025-12', KPI_Key: 'K021', Value: 1426 },
+      { YearMonth: '2025-12', KPI_Key: 'K022', Value: 0.9 },
+      { YearMonth: '2025-12', KPI_Key: 'K023', Value: 0.95 },
+      { YearMonth: '2025-12', KPI_Key: 'K024', Value: 0.999 },
+      { YearMonth: '2025-12', KPI_Key: 'K025', Value: 0.95 },
+      { YearMonth: '2025-12', KPI_Key: 'K026', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K027', Value: 0 },
+      { YearMonth: '2025-12', KPI_Key: 'K028', Value: 1000 },
+      { YearMonth: '2025-12', KPI_Key: 'K029', Value: 3 },
+      { YearMonth: '2025-12', KPI_Key: 'K030', Value: 0 },
+      { YearMonth: '2025-12', KPI_Key: 'K031', Value: 0.95 },
+      { YearMonth: '2025-12', KPI_Key: 'K032', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K033', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K034', Value: 0.9 },
+      { YearMonth: '2025-12', KPI_Key: 'K035', Value: 0.9 },
+      { YearMonth: '2025-12', KPI_Key: 'K036', Value: 0.95 },
+      { YearMonth: '2025-12', KPI_Key: 'K037', Value: 10 },
+      { YearMonth: '2025-12', KPI_Key: 'K038', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K039', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K040', Value: 500 },
+      { YearMonth: '2025-12', KPI_Key: 'K041', Value: 0 },
+      { YearMonth: '2025-12', KPI_Key: 'K042', Value: 0 },
+      { YearMonth: '2025-12', KPI_Key: 'K043', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K044', Value: 1 },
+      { YearMonth: '2025-12', KPI_Key: 'K045', Value: 0.05 },
+      { YearMonth: '2025-12', KPI_Key: 'K046', Value: 1 },
+    ];
+    this.factTarget.set(factsTarget);
 
     dates.forEach(date => {
       kpiData.forEach(kpi => {
@@ -233,46 +327,145 @@ export class DataService {
 
     // 4. Influence Matrix
     const influences: Influence[] = [
-        { From_KPI_Key: 'K004', To_KPI_Key: 'K030', Direction: -1, Elasticity: 0.25, LagMonths: 1 },
-        { From_KPI_Key: 'K007', To_KPI_Key: 'K030', Direction: -1, Elasticity: 0.20, LagMonths: 0 },
-        { From_KPI_Key: 'K032', To_KPI_Key: 'K030', Direction: -1, Elasticity: 0.15, LagMonths: 0 },
-        { From_KPI_Key: 'K047', To_KPI_Key: 'K032', Direction: 1, Elasticity: 0.30, LagMonths: 0 },
-        { From_KPI_Key: 'K048', To_KPI_Key: 'K032', Direction: -1, Elasticity: 0.20, LagMonths: 0 },
-        { From_KPI_Key: 'K030', To_KPI_Key: 'K034', Direction: -1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K035', To_KPI_Key: 'K034', Direction: 1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K036', To_KPI_Key: 'K030', Direction: -1, Elasticity: 0.20, LagMonths: 0 },
-        { From_KPI_Key: 'K012', To_KPI_Key: 'K036', Direction: -1, Elasticity: 0.30, LagMonths: 0 },
-        { From_KPI_Key: 'K011', To_KPI_Key: 'K010', Direction: 1, Elasticity: 0.30, LagMonths: 1 },
-        { From_KPI_Key: 'K013', To_KPI_Key: 'K011', Direction: 1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K007', To_KPI_Key: 'K012', Direction: -1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K010', To_KPI_Key: 'K020', Direction: 1, Elasticity: 0.35, LagMonths: 2 },
-        { From_KPI_Key: 'K010', To_KPI_Key: 'K022', Direction: 1, Elasticity: 0.30, LagMonths: 2 },
-        { From_KPI_Key: 'K008', To_KPI_Key: 'K038', Direction: -1, Elasticity: 0.25, LagMonths: 1 },
-        { From_KPI_Key: 'K051', To_KPI_Key: 'K038', Direction: -1, Elasticity: 0.20, LagMonths: 1 },
-        { From_KPI_Key: 'K052', To_KPI_Key: 'K038', Direction: 1, Elasticity: 0.30, LagMonths: 0 },
-        { From_KPI_Key: 'K039', To_KPI_Key: 'K038', Direction: -1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K054', To_KPI_Key: 'K038', Direction: -1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K053', To_KPI_Key: 'K038', Direction: 1, Elasticity: 0.30, LagMonths: 0 },
-        { From_KPI_Key: 'K038', To_KPI_Key: 'K035', Direction: -1, Elasticity: 0.30, LagMonths: 0 },
-        { From_KPI_Key: 'K055', To_KPI_Key: 'K037', Direction: 1, Elasticity: 0.35, LagMonths: 0 },
-        { From_KPI_Key: 'K037', To_KPI_Key: 'K035', Direction: 1, Elasticity: 0.20, LagMonths: 0 },
-        { From_KPI_Key: 'K042', To_KPI_Key: 'K034', Direction: 1, Elasticity: 0.20, LagMonths: 0 },
-        { From_KPI_Key: 'K046', To_KPI_Key: 'K042', Direction: 1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K041', To_KPI_Key: 'K035', Direction: -1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K024', To_KPI_Key: 'K035', Direction: -1, Elasticity: 0.20, LagMonths: 0 },
-        { From_KPI_Key: 'K040', To_KPI_Key: 'K030', Direction: 1, Elasticity: 0.15, LagMonths: 0 },
-        { From_KPI_Key: 'K040', To_KPI_Key: 'K035', Direction: -1, Elasticity: 0.15, LagMonths: 0 },
-        { From_KPI_Key: 'K023', To_KPI_Key: 'K021', Direction: 1, Elasticity: 0.20, LagMonths: 0 },
-        { From_KPI_Key: 'K025', To_KPI_Key: 'K049', Direction: -1, Elasticity: 0.30, LagMonths: 0 },
-        { From_KPI_Key: 'K049', To_KPI_Key: 'K050', Direction: 1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K043', To_KPI_Key: 'K022', Direction: 1, Elasticity: 0.20, LagMonths: 1 },
-        { From_KPI_Key: 'K044', To_KPI_Key: 'K021', Direction: -1, Elasticity: 0.20, LagMonths: 1 },
-        { From_KPI_Key: 'K045', To_KPI_Key: 'K043', Direction: 1, Elasticity: 0.20, LagMonths: 1 },
-        { From_KPI_Key: 'K006', To_KPI_Key: 'K043', Direction: 1, Elasticity: 0.20, LagMonths: 1 },
-        { From_KPI_Key: 'K005', To_KPI_Key: 'K006', Direction: 1, Elasticity: 0.25, LagMonths: 0 },
-        { From_KPI_Key: 'K001', To_KPI_Key: 'K047', Direction: 1, Elasticity: 0.25, LagMonths: 1 },
-        { From_KPI_Key: 'K003', To_KPI_Key: 'K048', Direction: -1, Elasticity: 0.20, LagMonths: 1 },
+      { From_KPI_Key: 'K001', To_KPI_Key: 'K013', Direction: -1, Elasticity: -0.25, LagMonths: 2 },
+      { From_KPI_Key: 'K001', To_KPI_Key: 'K017', Direction: -1, Elasticity: 0.12, LagMonths: 2 },
+      { From_KPI_Key: 'K001', To_KPI_Key: 'K015', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K001', To_KPI_Key: 'K032', Direction: -1, Elasticity: 0.12, LagMonths: 2 },
+      { From_KPI_Key: 'K001', To_KPI_Key: 'K038', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K002', To_KPI_Key: 'K006', Direction: -1, Elasticity: 0.18, LagMonths: 1 },
+      { From_KPI_Key: 'K002', To_KPI_Key: 'K028', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K002', To_KPI_Key: 'K029', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K003', To_KPI_Key: 'K032', Direction: -1, Elasticity: 0.18, LagMonths: 2 },
+      { From_KPI_Key: 'K003', To_KPI_Key: 'K033', Direction: -1, Elasticity: -0.25, LagMonths: 2 },
+      { From_KPI_Key: 'K003', To_KPI_Key: 'K028', Direction: -1, Elasticity: 0.12, LagMonths: 3 },
+      { From_KPI_Key: 'K003', To_KPI_Key: 'K029', Direction: -1, Elasticity: 0.10, LagMonths: 3 },
+
+      { From_KPI_Key: 'K004', To_KPI_Key: 'K036', Direction: -1, Elasticity: 0.25, LagMonths: 3 },
+      { From_KPI_Key: 'K004', To_KPI_Key: 'K037', Direction: -1, Elasticity: 0.18, LagMonths: 3 },
+      { From_KPI_Key: 'K004', To_KPI_Key: 'K016', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K004', To_KPI_Key: 'K017', Direction: -1, Elasticity: 0.08, LagMonths: 3 },
+      { From_KPI_Key: 'K004', To_KPI_Key: 'K025', Direction: -1, Elasticity: -0.08, LagMonths: 4 },
+
+      { From_KPI_Key: 'K005', To_KPI_Key: 'K002', Direction: -1, Elasticity: 0.12, LagMonths: 1 },
+      { From_KPI_Key: 'K005', To_KPI_Key: 'K006', Direction: -1, Elasticity: 0.15, LagMonths: 1 },
+      { From_KPI_Key: 'K005', To_KPI_Key: 'K044', Direction: -1, Elasticity: 0.12, LagMonths: 2 },
+      { From_KPI_Key: 'K005', To_KPI_Key: 'K034', Direction: -1, Elasticity: 0.10, LagMonths: 1 },
+
+      { From_KPI_Key: 'K006', To_KPI_Key: 'K028', Direction: -1, Elasticity: 0.15, LagMonths: 1 },
+      { From_KPI_Key: 'K006', To_KPI_Key: 'K029', Direction: -1, Elasticity: 0.12, LagMonths: 1 },
+      { From_KPI_Key: 'K006', To_KPI_Key: 'K015', Direction: -1, Elasticity: 0.08, LagMonths: 2 },
+      { From_KPI_Key: 'K006', To_KPI_Key: 'K016', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K034', To_KPI_Key: 'K044', Direction: -1, Elasticity: 0.08, LagMonths: 1 },
+      { From_KPI_Key: 'K034', To_KPI_Key: 'K045', Direction: -1, Elasticity: 0.10, LagMonths: 1 },
+
+      { From_KPI_Key: 'K045', To_KPI_Key: 'K046', Direction: -1, Elasticity: -0.25, LagMonths: 2 },
+      { From_KPI_Key: 'K045', To_KPI_Key: 'K044', Direction: -1, Elasticity: 0.12, LagMonths: 2 },
+      { From_KPI_Key: 'K045', To_KPI_Key: 'K016', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K014', To_KPI_Key: 'K013', Direction: -1, Elasticity: -0.18, LagMonths: 2 },
+
+      { From_KPI_Key: 'K015', To_KPI_Key: 'K017', Direction: -1, Elasticity: 0.10, LagMonths: 1 },
+      { From_KPI_Key: 'K015', To_KPI_Key: 'K014', Direction: -1, Elasticity: 0.08, LagMonths: 2 },
+      { From_KPI_Key: 'K015', To_KPI_Key: 'K013', Direction: -1, Elasticity: -0.06, LagMonths: 1 },
+
+      { From_KPI_Key: 'K044', To_KPI_Key: 'K015', Direction: -1, Elasticity: 0.10, LagMonths: 1 },
+
+      { From_KPI_Key: 'K032', To_KPI_Key: 'K015', Direction: -1, Elasticity: 0.10, LagMonths: 1 },
+      { From_KPI_Key: 'K032', To_KPI_Key: 'K033', Direction: -1, Elasticity: -0.20, LagMonths: 1 },
+
+      { From_KPI_Key: 'K033', To_KPI_Key: 'K013', Direction: -1, Elasticity: 0.18, LagMonths: 0 },
+      { From_KPI_Key: 'K033', To_KPI_Key: 'K014', Direction: -1, Elasticity: -0.10, LagMonths: 1 },
+
+      { From_KPI_Key: 'K043', To_KPI_Key: 'K013', Direction: -1, Elasticity: -0.12, LagMonths: 1 },
+      { From_KPI_Key: 'K043', To_KPI_Key: 'K018', Direction: -1, Elasticity: 0.04, LagMonths: 1 },
+
+      { From_KPI_Key: 'K020', To_KPI_Key: 'K018', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K020', To_KPI_Key: 'K013', Direction: -1, Elasticity: -0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K019', To_KPI_Key: 'K018', Direction: -1, Elasticity: 0.10, LagMonths: 1 },
+      { From_KPI_Key: 'K019', To_KPI_Key: 'K017', Direction: -1, Elasticity: 0.08, LagMonths: 1 },
+
+      { From_KPI_Key: 'K030', To_KPI_Key: 'K028', Direction: -1, Elasticity: 0.08, LagMonths: 2 },
+      { From_KPI_Key: 'K030', To_KPI_Key: 'K029', Direction: -1, Elasticity: 0.08, LagMonths: 2 },
+      { From_KPI_Key: 'K030', To_KPI_Key: 'K018', Direction: -1, Elasticity: 0.05, LagMonths: 2 },
+      { From_KPI_Key: 'K030', To_KPI_Key: 'K011', Direction: -1, Elasticity: -0.06, LagMonths: 3 },
+
+      { From_KPI_Key: 'K038', To_KPI_Key: 'K022', Direction: -1, Elasticity: 0.15, LagMonths: 2 },
+      { From_KPI_Key: 'K038', To_KPI_Key: 'K039', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K038', To_KPI_Key: 'K042', Direction: -1, Elasticity: 0.12, LagMonths: 2 },
+
+      { From_KPI_Key: 'K022', To_KPI_Key: 'K042', Direction: -1, Elasticity: 0.20, LagMonths: 1 },
+      { From_KPI_Key: 'K022', To_KPI_Key: 'K021', Direction: -1, Elasticity: -0.15, LagMonths: 2 },
+
+      { From_KPI_Key: 'K039', To_KPI_Key: 'K021', Direction: -1, Elasticity: -0.12, LagMonths: 2 },
+      { From_KPI_Key: 'K040', To_KPI_Key: 'K021', Direction: -1, Elasticity: 0.18, LagMonths: 1 },
+
+      { From_KPI_Key: 'K041', To_KPI_Key: 'K021', Direction: -1, Elasticity: 0.20, LagMonths: 0 },
+      { From_KPI_Key: 'K041', To_KPI_Key: 'K018', Direction: -1, Elasticity: -0.10, LagMonths: 0 },
+
+      { From_KPI_Key: 'K042', To_KPI_Key: 'K021', Direction: -1, Elasticity: -0.18, LagMonths: 1 },
+
+      { From_KPI_Key: 'K035', To_KPI_Key: 'K036', Direction: -1, Elasticity: -0.12, LagMonths: 2 },
+      { From_KPI_Key: 'K035', To_KPI_Key: 'K021', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K036', To_KPI_Key: 'K037', Direction: -1, Elasticity: 0.10, LagMonths: 1 },
+      { From_KPI_Key: 'K037', To_KPI_Key: 'K030', Direction: -1, Elasticity: 0.05, LagMonths: 1 },
+
+      { From_KPI_Key: 'K024', To_KPI_Key: 'K013', Direction: -1, Elasticity: 0.10, LagMonths: 3 },
+      { From_KPI_Key: 'K024', To_KPI_Key: 'K018', Direction: -1, Elasticity: -0.08, LagMonths: 3 },
+      { From_KPI_Key: 'K024', To_KPI_Key: 'K023', Direction: -1, Elasticity: 0.10, LagMonths: 6 },
+
+      { From_KPI_Key: 'K023', To_KPI_Key: 'K011', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K025', To_KPI_Key: 'K011', Direction: -1, Elasticity: 0.08, LagMonths: 1 },
+      { From_KPI_Key: 'K026', To_KPI_Key: 'K011', Direction: -1, Elasticity: 0.08, LagMonths: 1 },
+
+      { From_KPI_Key: 'K031', To_KPI_Key: 'K027', Direction: -1, Elasticity: 0.15, LagMonths: 2 },
+      { From_KPI_Key: 'K027', To_KPI_Key: 'K017', Direction: -1, Elasticity: 0.08, LagMonths: 2 },
+      { From_KPI_Key: 'K031', To_KPI_Key: 'K013', Direction: -1, Elasticity: -0.05, LagMonths: 2 },
+
+      { From_KPI_Key: 'K016', To_KPI_Key: 'K012', Direction: -1, Elasticity: 0.15, LagMonths: 2 },
+      { From_KPI_Key: 'K016', To_KPI_Key: 'K011', Direction: -1, Elasticity: -0.08, LagMonths: 2 },
+
+      { From_KPI_Key: 'K028', To_KPI_Key: 'K010', Direction: -1, Elasticity: 0.10, LagMonths: 3 },
+      { From_KPI_Key: 'K029', To_KPI_Key: 'K010', Direction: -1, Elasticity: 0.12, LagMonths: 3 },
+
+      { From_KPI_Key: 'K028', To_KPI_Key: 'K012', Direction: -1, Elasticity: 0.08, LagMonths: 3 },
+      { From_KPI_Key: 'K029', To_KPI_Key: 'K012', Direction: -1, Elasticity: 0.10, LagMonths: 3 },
+
+      { From_KPI_Key: 'K028', To_KPI_Key: 'K011', Direction: -1, Elasticity: -0.06, LagMonths: 2 },
+      { From_KPI_Key: 'K029', To_KPI_Key: 'K011', Direction: -1, Elasticity: -0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K011', To_KPI_Key: 'K010', Direction: -1, Elasticity: -0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K011', To_KPI_Key: 'K012', Direction: -1, Elasticity: -0.10, LagMonths: 2 },
+
+      { From_KPI_Key: 'K017', To_KPI_Key: 'K008', Direction: -1, Elasticity: 0.20, LagMonths: 1 },
+      { From_KPI_Key: 'K013', To_KPI_Key: 'K008', Direction: -1, Elasticity: -0.18, LagMonths: 0 },
+      { From_KPI_Key: 'K018', To_KPI_Key: 'K008', Direction: -1, Elasticity: 0.12, LagMonths: 0 },
+
+      { From_KPI_Key: 'K008', To_KPI_Key: 'K007', Direction: -1, Elasticity: 0.12, LagMonths: 1 },
+      { From_KPI_Key: 'K013', To_KPI_Key: 'K007', Direction: -1, Elasticity: -0.20, LagMonths: 0 },
+      { From_KPI_Key: 'K017', To_KPI_Key: 'K007', Direction: -1, Elasticity: 0.15, LagMonths: 1 },
+      { From_KPI_Key: 'K018', To_KPI_Key: 'K007', Direction: -1, Elasticity: 0.12, LagMonths: 1 },
+      { From_KPI_Key: 'K014', To_KPI_Key: 'K007', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K046', To_KPI_Key: 'K007', Direction: -1, Elasticity: -0.20, LagMonths: 1 },
+      { From_KPI_Key: 'K021', To_KPI_Key: 'K007', Direction: -1, Elasticity: -0.08, LagMonths: 1 },
+
+      { From_KPI_Key: 'K006', To_KPI_Key: 'K009', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K028', To_KPI_Key: 'K009', Direction: -1, Elasticity: 0.10, LagMonths: 2 },
+      { From_KPI_Key: 'K030', To_KPI_Key: 'K009', Direction: -1, Elasticity: 0.06, LagMonths: 3 },
+      { From_KPI_Key: 'K004', To_KPI_Key: 'K009', Direction: -1, Elasticity: 0.08, LagMonths: 3 },
+      { From_KPI_Key: 'K044', To_KPI_Key: 'K009', Direction: -1, Elasticity: 0.08, LagMonths: 2 },
+
+      { From_KPI_Key: 'K007', To_KPI_Key: 'K010', Direction: -1, Elasticity: 0.10, LagMonths: 4 },
+      { From_KPI_Key: 'K007', To_KPI_Key: 'K012', Direction: -1, Elasticity: 0.10, LagMonths: 4 },
+      { From_KPI_Key: 'K008', To_KPI_Key: 'K010', Direction: -1, Elasticity: 0.08, LagMonths: 3 },
+      { From_KPI_Key: 'K009', To_KPI_Key: 'K010', Direction: -1, Elasticity: 0.12, LagMonths: 3 },
+      { From_KPI_Key: 'K009', To_KPI_Key: 'K012', Direction: -1, Elasticity: 0.12, LagMonths: 3 },
     ];
+
     this.influenceMatrix.set(influences);
 
     // 5. Initial Scenario Inputs (Empty)
@@ -298,7 +491,7 @@ export class DataService {
         DefaultTarget: parseFloat(row.DefaultTarget) || 0,
         BaseValue: parseFloat(row.BaseValue) || 0
       })).filter(k => k.KPI_Key); // Filter valid keys
-      
+
       this.kpis.set(newKPIs);
     }
 
@@ -309,20 +502,20 @@ export class DataService {
         // If the value is undefined, empty string, or a symbol like "-", treat as NaN
         let val = NaN;
         if (row.Value !== undefined && row.Value !== null && row.Value !== '' && row.Value !== '-') {
-           const parsed = parseFloat(row.Value);
-           // If parsing returns a number, use it. Otherwise leave as NaN.
-           if (!isNaN(parsed)) {
-             val = parsed;
-           }
+          const parsed = parseFloat(row.Value);
+          // If parsing returns a number, use it. Otherwise leave as NaN.
+          if (!isNaN(parsed)) {
+            val = parsed;
+          }
         }
-        
+
         return {
           YearMonth: row.YearMonth?.toString(),
           KPI_Key: row.KPI_Key?.toString(),
           Value: val
         };
       }).filter(f => f.YearMonth && f.KPI_Key);
-      
+
       this.factBase.set(newBase);
 
       // Extract unique dates from fact base
